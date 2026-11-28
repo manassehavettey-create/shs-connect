@@ -191,17 +191,32 @@ async function handleRegistration(request: Request): Promise<Response> {
   }
 
   let loginIdentity = normalizedIdentity;
+  let reservedSchoolIndexNumber: string | null = null;
   if (role === "student") {
     try {
-      const { data: indexNumber, error: indexNumberError } = await admin.rpc("issue_student_index_number", {});
-      if (indexNumberError || !isString(indexNumber)) {
-        if (indexNumberError) console.error("Could not issue a student index number:", indexNumberError);
+      const { data: schoolIndexNumber, error: schoolIndexNumberError } = await admin.rpc(
+        "issue_school_index_number",
+        {
+          p_school_slug: schoolSlug,
+          p_class_year: classYear,
+          p_academic_year: "2026/2027"
+        }
+      );
+      if (schoolIndexNumberError) {
+        console.error("Could not issue a school index number:", schoolIndexNumberError);
         const { error: releaseError } = await admin.rpc("release_registration_code", { p_code_hash: codeHash });
         if (releaseError) console.error("Could not release a registration code after index-number generation failed:", releaseError);
         return respond(500, { error: "Your index number couldn't be assigned. Contact the school administrator before trying again." });
       }
 
-      loginIdentity = indexNumber;
+      if (!isString(schoolIndexNumber)) {
+        const { error: releaseError } = await admin.rpc("release_registration_code", { p_code_hash: codeHash });
+        if (releaseError) console.error("Could not release a registration code when no school index number was available:", releaseError);
+        return respond(409, { error: "No approved index numbers are available for this school and academic year. Contact your school administrator." });
+      }
+
+      loginIdentity = schoolIndexNumber;
+      reservedSchoolIndexNumber = schoolIndexNumber;
     } catch (error) {
       console.error("Could not request a student index number:", error);
       const { error: releaseError } = await admin.rpc("release_registration_code", { p_code_hash: codeHash });
@@ -226,6 +241,12 @@ async function handleRegistration(request: Request): Promise<Response> {
 
     if (createError || !created.user) {
       if (createError) console.error("Could not create an auth account:", createError.status, createError.code);
+      if (reservedSchoolIndexNumber) {
+        await admin.rpc("release_school_index_number", {
+          p_school_slug: schoolSlug,
+          p_index_number: reservedSchoolIndexNumber
+        });
+      }
       const { error: releaseError } = await admin.rpc("release_registration_code", { p_code_hash: codeHash });
       if (releaseError) console.error("Could not release a registration code after account creation failed:", releaseError);
       return respond(400, { error: "An account couldn't be created for those details. Check the ID or email, or contact your school administrator." });
@@ -240,6 +261,7 @@ async function handleRegistration(request: Request): Promise<Response> {
       student_id: role === "student" ? identity.trim() : null,
       index_number: role === "student" ? loginIdentity : null,
       class_year: role === "student" ? issuedCodes[0].issued_class_year : null,
+      academic_year: role === "student" ? "2026/2027" : null,
       email: role === "student" ? studentEmail : normalizedIdentity,
       parent_phone: role === "student" ? parentPhone : null
     });
@@ -249,9 +271,45 @@ async function handleRegistration(request: Request): Promise<Response> {
       const { error: deleteError } = await admin.auth.admin.deleteUser(createdUserId);
       if (deleteError) console.error("Could not remove an account with no profile:", deleteError.status, deleteError.code);
       createdUserId = null;
+      if (reservedSchoolIndexNumber) {
+        await admin.rpc("release_school_index_number", {
+          p_school_slug: schoolSlug,
+          p_index_number: reservedSchoolIndexNumber
+        });
+      }
       const { error: releaseError } = await admin.rpc("release_registration_code", { p_code_hash: codeHash });
       if (releaseError) console.error("Could not release a registration code after profile creation failed:", releaseError);
       return respond(500, { error: "Your account couldn't be finished. Contact the school administrator before trying again." });
+    }
+
+    if (role === "student") {
+      const { error: indexAssignmentError } = await admin
+        .from("school_index_numbers")
+        .update({
+          assigned_to: createdUserId,
+          status: "assigned",
+          assigned_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        })
+        .eq("school_slug", schoolSlug)
+        .eq("index_number", loginIdentity)
+        .eq("status", "assigned")
+        .select("id")
+        .single();
+      if (indexAssignmentError) {
+        console.error("Could not persist the school index-number assignment:", indexAssignmentError.code);
+        const { error: deleteError } = await admin.auth.admin.deleteUser(createdUserId);
+        if (deleteError) console.error("Could not remove an account after its index assignment failed:", deleteError.status, deleteError.code);
+        createdUserId = null;
+        const { error: releaseIndexError } = await admin.rpc("release_school_index_number", {
+          p_school_slug: schoolSlug,
+          p_index_number: loginIdentity
+        });
+        if (releaseIndexError) console.error("Could not release a school index number after assignment failed:", releaseIndexError);
+        const { error: releaseCodeError } = await admin.rpc("release_registration_code", { p_code_hash: codeHash });
+        if (releaseCodeError) console.error("Could not release a registration code after index assignment failed:", releaseCodeError);
+        return respond(500, { error: "Your account couldn't be finished. Contact the school administrator before trying again." });
+      }
     }
 
     if (role === "school_admin") {
@@ -274,6 +332,12 @@ async function handleRegistration(request: Request): Promise<Response> {
     if (createdUserId) {
       const { error: deleteError } = await admin.auth.admin.deleteUser(createdUserId);
       if (deleteError) console.error("Could not clean up a partially created account:", deleteError.status, deleteError.code);
+    }
+    if (reservedSchoolIndexNumber) {
+      await admin.rpc("release_school_index_number", {
+        p_school_slug: schoolSlug,
+        p_index_number: reservedSchoolIndexNumber
+      });
     }
     const { error: releaseError } = await admin.rpc("release_registration_code", { p_code_hash: codeHash });
     if (releaseError) console.error("Could not release a registration code after an unexpected failure:", releaseError);

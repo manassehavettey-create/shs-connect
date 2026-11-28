@@ -80,7 +80,7 @@ async function handleRequest(request: Request): Promise<Response> {
   }
 
   const action = isString(payload.action) ? payload.action : "";
-  if (!["list-schools", "issue-student-code", "issue-student-codes-bulk", "list-admin-requests", "approve-admin-request", "reject-admin-request"].includes(action)) {
+  if (!["list-schools", "issue-student-code", "issue-student-codes-bulk", "list-admin-requests", "approve-admin-request", "reject-admin-request", "upload-index-numbers", "list-index-numbers", "approve-index-number", "reject-index-number", "release-index-number"].includes(action)) {
     return respond(400, { error: "Choose a valid school administration action." });
   }
 
@@ -113,6 +113,96 @@ async function handleRequest(request: Request): Promise<Response> {
   }
 
   const schoolSlugs = [...new Set((memberships || []).map((membership) => membership.school_slug))];
+  if (action === "upload-index-numbers") {
+    const schoolSlug = isString(payload.school_slug) ? payload.school_slug.trim() : "";
+    const numbersValue = payload.index_numbers;
+    if (!/^[a-z0-9-]{2,64}$/.test(schoolSlug) || !schoolSlugs.includes(schoolSlug)) {
+      return respond(403, { error: "You are not authorized to manage index numbers for that school." });
+    }
+    if (!Array.isArray(numbersValue) || numbersValue.length === 0) {
+      return respond(400, { error: "Upload at least one index number." });
+    }
+    if (numbersValue.length > 10000) {
+      return respond(413, { error: "Upload no more than 10,000 index numbers at a time." });
+    }
+
+    const seen = new Set<string>();
+    const rows: Array<{ school_slug: string; index_number: string; academic_year: string; class_year: string; status: string }> = [];
+    for (const value of numbersValue) {
+      if (!isRecord(value)) return respond(400, { error: "The index-number list contains an invalid row." });
+      const indexNumber = isString(value.index_number) ? value.index_number.trim().toUpperCase() : "";
+      const academicYear = isString(value.academic_year) ? value.academic_year.trim() : "2026/2027";
+      const classYear = isString(value.class_year) ? value.class_year.trim().toLowerCase() : "";
+      if (!/^[A-Z0-9][A-Z0-9._/-]{0,63}$/.test(indexNumber)) {
+        return respond(400, { error: "An index number in the uploaded list is invalid." });
+      }
+      if (!/^\d{4}\/\d{4}$/.test(academicYear)) {
+        return respond(400, { error: "Academic year must use YYYY/YYYY." });
+      }
+      if (!["shs1", "shs2", "shs3"].includes(classYear)) {
+        return respond(400, { error: "Every index-number row must use shs1, shs2, or shs3." });
+      }
+      const key = indexNumber.toLowerCase();
+      if (seen.has(key)) return respond(400, { error: "The index-number list contains duplicate numbers." });
+      seen.add(key);
+      rows.push({ school_slug: schoolSlug, index_number: indexNumber, academic_year: academicYear, class_year: classYear, status: "pending" });
+    }
+
+    for (const row of rows) {
+      const { data: existing, error: lookupError } = await admin
+        .from("school_index_numbers")
+        .select("id")
+        .eq("school_slug", schoolSlug)
+        .ilike("index_number", row.index_number)
+        .maybeSingle();
+      if (lookupError) return respond(500, { error: "The index-number pool could not be checked." });
+      if (existing) continue;
+      const { error: insertError } = await admin
+        .from("school_index_numbers")
+        .insert(row);
+      if (insertError) return respond(500, { error: "The index-number pool could not be uploaded." });
+    }
+    return respond(201, { uploaded_count: rows.length });
+  }
+
+  if (action === "list-index-numbers") {
+    if (schoolSlugs.length === 0) return respond(200, { index_numbers: [] });
+    const { data: numbers, error } = await admin
+      .from("school_index_numbers")
+      .select("id, school_slug, index_number, academic_year, class_year, status, assigned_at")
+      .in("school_slug", schoolSlugs)
+      .order("created_at", { ascending: false })
+      .limit(10000);
+    if (error) return respond(500, { error: "The index-number pool could not be loaded." });
+    return respond(200, { index_numbers: numbers || [] });
+  }
+
+  if (["approve-index-number", "reject-index-number", "release-index-number"].includes(action)) {
+    const numberId = isString(payload.number_id) ? payload.number_id.trim() : "";
+    if (!/^[0-9a-f-]{36}$/i.test(numberId)) return respond(400, { error: "Choose a valid index-number row." });
+    const { data: row, error: lookupError } = await admin
+      .from("school_index_numbers")
+      .select("id, school_slug, status")
+      .eq("id", numberId)
+      .maybeSingle();
+    if (lookupError) return respond(500, { error: "The index-number row could not be checked." });
+    if (!row || !schoolSlugs.includes(row.school_slug)) return respond(403, { error: "You cannot manage this index number." });
+
+    const nextStatus = action === "approve-index-number" ? "approved" : action === "reject-index-number" ? "rejected" : "released";
+    const updateValues: Record<string, unknown> = { status: nextStatus, updated_at: new Date().toISOString() };
+    if (action === "approve-index-number") {
+      updateValues.approved_by = userData.user.id;
+      updateValues.approved_at = new Date().toISOString();
+    }
+    if (action === "release-index-number") {
+      updateValues.assigned_to = null;
+      updateValues.assigned_at = null;
+    }
+    const { error: updateError } = await admin.from("school_index_numbers").update(updateValues).eq("id", numberId);
+    if (updateError) return respond(500, { error: "The index-number status could not be updated." });
+    return respond(200, { updated: true, status: nextStatus });
+  }
+
   if (action === "list-admin-requests") {
     if (schoolSlugs.length === 0) return respond(200, { requests: [] });
     const { data: requests, error: requestsError } = await admin

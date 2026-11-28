@@ -83,6 +83,32 @@
           <div id="admin-requests-list"></div>
         </section>
 
+        <section id="index-pool-section" hidden>
+          <h2>Official index-number pool</h2>
+          <p class="account-status">Upload a CSV containing <strong>index_number,academic_year,class_year</strong>. The system assigns an approved number once per school. Rejected or released numbers stay in the pool history.</p>
+          <label for="index-csv">Index-number CSV</label>
+          <div class="input-wrap">
+            <input id="index-csv" name="index-csv" type="file" accept=".csv,text/csv" class="csv-input">
+          </div>
+          <p class="form-message" id="index-pool-message" aria-live="polite"></p>
+          <div id="index-preview" hidden>
+            <p id="index-preview-summary"></p>
+            <div class="bulk-table-wrap">
+              <table class="bulk-table">
+                <thead><tr><th>Index number</th><th>Academic year</th><th>SHS year</th></tr></thead>
+                <tbody id="index-preview-body"></tbody>
+              </table>
+            </div>
+            <button class="sign-in-button" id="upload-index-pool" type="button">Upload for approval <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="bulk-table-wrap">
+            <table class="bulk-table">
+              <thead><tr><th>Index number</th><th>Academic year</th><th>SHS year</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="index-pool-body"></tbody>
+            </table>
+          </div>
+        </section>
+
         <section class="admin-code-result" id="code-result" aria-live="polite" hidden>
           <h2>One-time registration code</h2>
           <p>Copy this code and give it privately to the approved student. It will not be shown again after you leave this page.</p>
