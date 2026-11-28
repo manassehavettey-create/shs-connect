@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>Get an index number | SHS Connect</title>
+    <link rel="stylesheet" href="login.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2" defer></script>
+    <script src="supabase-client.js" defer></script>
+    <script src="indexing.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="SHS Connect home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>shs<span class="brand-light">connect</span></span>
+      </a>
+      <a class="preview-link" href="index.html">Already have an index number? <span>Sign in</span></a>
+    </header>
+
+    <main class="login-layout signup-layout">
+      <section class="welcome-panel" aria-labelledby="welcome-heading">
+        <div class="welcome-content">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> YOUR SCHOOL, YOUR CLASSROOM</span>
+          <h1>Get your student<br>index <span>number.</span></h1>
+          <p class="welcome-copy">Register with your school-approved details to create your SHS Connect student account.</p>
+
+          <div class="benefit-list">
+            <div class="benefit">
+              <span class="benefit-icon" aria-hidden="true">⌂</span>
+              <span><strong>Choose your school</strong><small>Your account stays connected to your school</small></span>
+            </div>
+            <div class="benefit">
+              <span class="benefit-icon" aria-hidden="true">#</span>
+              <span><strong>Get a unique index number</strong><small>Use it with your password to sign in</small></span>
+            </div>
+            <div class="benefit">
+              <span class="benefit-icon" aria-hidden="true">✓</span>
+              <span><strong>School-approved registration</strong><small>Your one-time code verifies your details</small></span>
+            </div>
+          </div>
+        </div>
+        <div class="welcome-footer">
+          <span class="footer-mark" aria-hidden="true">S</span>
+          <span>Learning together, one class at a time.</span>
+        </div>
+        <span class="decor decor-one" aria-hidden="true"></span>
+        <span class="decor decor-two" aria-hidden="true"></span>
+      </section>
+
+      <section class="form-panel signup-form-panel" aria-labelledby="indexing-heading">
+        <div class="login-card signup-card">
+          <div class="mobile-brand">
+            <span class="brand-mark" aria-hidden="true">S</span>
+            <span>shs<span class="brand-light">connect</span></span>
+          </div>
+          <p class="eyebrow form-eyebrow">STUDENT INDEXING</p>
+          <h2 id="indexing-heading">Register for an index number</h2>
+          <p class="form-intro">Use your existing student number and the code printed on your purchased form. The school must first verify both against its student list.</p>
+
+          <div class="prototype-warning" role="note">
+            <span aria-hidden="true">ⓘ</span>
+            <span>Your SHS Connect index number is generated after verification. It is not an official WAEC index number. Your email is stored as contact information, not used to sign in.</span>
+          </div>
+
+          <form id="indexing-form" autocomplete="off">
+            <label for="school">School</label>
+            <div class="input-wrap select-wrap">
+              <span class="input-icon" aria-hidden="true">⌂</span>
+              <select id="school" name="school" required>
+                <option value="" selected disabled>Select your school</option>
+              </select>
+              <span class="select-arrow" aria-hidden="true">⌄</span>
+            </div>
+            <p class="form-message" id="school-status" aria-live="polite"></p>
+
+            <label for="full-name">Full name</label>
+            <div class="input-wrap">
+              <span class="input-icon" aria-hidden="true">◎</span>
+              <input id="full-name" name="full-name" type="text" autocomplete="name" maxlength="120" placeholder="Enter your full name" required>
+            </div>
+
+            <label for="school-student-number">Existing school student number</label>
+            <div class="input-wrap">
+              <span class="input-icon" aria-hidden="true">#</span>
+              <input id="school-student-number" name="school-student-number" type="text" autocomplete="off" maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9.\/_\-]{0,63}" placeholder="Enter the number provided by your school" required>
+            </div>
+            <p class="field-hint">Enter your official school number, not your name or SHS Connect index number.</p>
+
+            <label for="class-year">Class / year</label>
+            <div class="input-wrap select-wrap">
+              <span class="input-icon" aria-hidden="true">▦</span>
+              <select id="class-year" name="class-year" required>
+                <option value="" selected disabled>Select your year</option>
+                <option value="shs1">SHS 1</option>
+                <option value="shs2">SHS 2</option>
+                <option value="shs3">SHS 3</option>
+              </select>
+              <span class="select-arrow" aria-hidden="true">⌄</span>
+            </div>
+
+            <label for="student-email">Student email address</label>
+            <div class="input-wrap">
+              <span class="input-icon" aria-hidden="true">@</span>
+              <input id="student-email" name="student-email" type="email" autocomplete="email" maxlength="120" placeholder="Enter an email you can access" required>
+            </div>
+
+            <label for="parent-phone">Parent / guardian phone number</label>
+            <div class="input-wrap">
+              <span class="input-icon" aria-hidden="true">☎</span>
+              <input id="parent-phone" name="parent-phone" type="tel" autocomplete="tel" maxlength="32" placeholder="Include country code if possible" required>
+            </div>
+
+            <label for="registration-code">Student registration code</label>
+            <div class="input-wrap">
+              <span class="input-icon" aria-hidden="true">⌑</span>
+              <input id="registration-code" name="registration-code" type="text" autocomplete="off" minlength="6" maxlength="48" pattern="[A-Za-z0-9_-]{6,48}" placeholder="Enter the code on your purchased form" required>
+            </div>
+
+            <div class="password-label-row">
+              <label for="password">Create password</label>
+              <button class="text-action" type="button" data-toggle-password="password" aria-pressed="false">Show</button>
+            </div>
+            <div class="input-wrap">
+              <span class="input-icon lock-icon" aria-hidden="true">⌑</span>
+              <input id="password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="At least 12 characters" required>
+            </div>
+
+            <div class="password-label-row">
+              <label for="confirm-password">Confirm password</label>
+              <button class="text-action" type="button" data-toggle-password="confirm-password" aria-pressed="false">Show</button>
+            </div>
+            <div class="input-wrap">
+              <span class="input-icon lock-icon" aria-hidden="true">⌑</span>
+              <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="Enter your password again" required>
+            </div>
+
+            <button class="sign-in-button" id="indexing-submit" type="submit" disabled>Get my index number <span aria-hidden="true">→</span></button>
+            <p class="form-message" id="form-message" aria-live="polite"></p>
+          </form>
+
+          <section class="index-result" id="index-result" aria-live="polite" hidden>
+            <p class="eyebrow form-eyebrow">REGISTRATION COMPLETE</p>
+            <h2>Your index number</h2>
+            <strong id="issued-index-number"></strong>
+            <p>Save this number. Use it with your password and selected school to sign in.</p>
+            <a class="sign-in-button" href="index.html">Go to sign in <span aria-hidden="true">→</span></a>
+          </section>
+
+          <p class="signup-prompt">Teacher? <a href="signup.html">Create a teacher account</a></p>
+          <p class="signup-prompt signup-return">Already have an account? <a href="index.html">Sign in</a></p>
+        </div>
+        <p class="copyright">© 2026 SHS Connect · A learning space for Ghanaian SHS communities</p>
+      </section>
+    </main>
+  </body>
+</html>

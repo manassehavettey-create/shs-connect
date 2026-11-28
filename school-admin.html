@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>School administration | SHS Connect</title>
+    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="account.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2" defer></script>
+    <script src="supabase-client.js" defer></script>
+    <script src="school-admin.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="account.html" aria-label="SHS Connect account">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>shs<span class="brand-light">connect</span></span>
+      </a>
+      <button class="sign-out-button" id="sign-out" type="button" disabled>Sign out</button>
+    </header>
+
+    <main class="account-main">
+      <section class="account-card school-admin-card" aria-labelledby="admin-heading">
+        <p class="eyebrow form-eyebrow">SCHOOL ADMINISTRATION</p>
+        <h1 id="admin-heading">Verify purchased student forms</h1>
+        <p class="account-status">Upload the official student numbers, names, years, and codes already printed on purchased forms. Review the list before verifying it. Verified codes can then be entered by the matching student.</p>
+        <p class="account-status" id="admin-status" aria-live="polite">Checking your administrator access…</p>
+
+        <form id="admin-form" hidden>
+          <label for="admin-school">School</label>
+          <div class="input-wrap select-wrap">
+            <select id="admin-school" name="school" required>
+              <option value="" selected disabled>Select an authorized school</option>
+            </select>
+            <span class="select-arrow" aria-hidden="true">⌄</span>
+          </div>
+
+          <label for="student-number">Existing school student number</label>
+          <div class="input-wrap">
+            <input id="student-number" name="student-number" type="text" autocomplete="off" maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9.\/_\-]{0,63}" placeholder="Use the number from the school's records" required>
+          </div>
+
+          <label for="class-year">Current class / year</label>
+          <div class="input-wrap select-wrap">
+            <select id="class-year" name="class-year" required>
+              <option value="" selected disabled>Select the student's year</option>
+              <option value="shs1">SHS 1</option>
+              <option value="shs2">SHS 2</option>
+              <option value="shs3">SHS 3</option>
+            </select>
+            <span class="select-arrow" aria-hidden="true">⌄</span>
+          </div>
+
+          <p class="prototype-warning" role="note">Issuing a replacement code invalidates any earlier unused code for the same school number. Codes expire after 14 days; share them privately.</p>
+          <button class="sign-in-button" id="issue-code" type="submit" disabled>Issue one-time code <span aria-hidden="true">→</span></button>
+          <p class="form-message" id="form-message" aria-live="polite"></p>
+        </form>
+
+        <section id="bulk-section" hidden>
+          <h2>Bulk student list</h2>
+          <p class="account-status">Upload a CSV with columns: <strong>student_number,full_name,class_year,registration_code</strong>. Registration code means the code already printed on the student's purchased form.</p>
+          <label for="student-csv">Student CSV file</label>
+          <div class="input-wrap">
+            <input id="student-csv" name="student-csv" type="file" accept=".csv,text/csv" class="csv-input">
+          </div>
+          <p class="form-message" id="bulk-message" aria-live="polite"></p>
+          <div id="bulk-preview" hidden>
+            <p id="bulk-summary"></p>
+            <div class="bulk-table-wrap">
+              <table class="bulk-table">
+                <thead><tr><th>Student number</th><th>Full name</th><th>Year</th><th>Printed code</th></tr></thead>
+                <tbody id="bulk-table-body"></tbody>
+              </table>
+            </div>
+            <button class="sign-in-button" id="issue-bulk-codes" type="button">Verify student list and purchased codes <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
+        <section id="admin-requests-section" hidden>
+          <h2>Administrator requests</h2>
+          <p class="account-status">Only approved school administrators for this school can review these private requests.</p>
+          <div id="admin-requests-list"></div>
+        </section>
+
+        <section class="admin-code-result" id="code-result" aria-live="polite" hidden>
+          <h2>One-time registration code</h2>
+          <p>Copy this code and give it privately to the approved student. It will not be shown again after you leave this page.</p>
+          <code id="issued-code"></code>
+          <button class="account-retry" id="copy-code" type="button">Copy code</button>
+          <p class="form-message" id="copy-message" aria-live="polite"></p>
+        </section>
+
+        <section class="admin-code-result" id="bulk-result" aria-live="polite" hidden>
+          <h2>Bulk registration codes</h2>
+          <p id="bulk-result-summary"></p>
+          <div class="bulk-table-wrap">
+            <table class="bulk-table">
+              <thead><tr><th>Student number</th><th>Name</th><th>Year</th><th>Registration code</th></tr></thead>
+              <tbody id="bulk-codes-body"></tbody>
+            </table>
+          </div>
+          <button class="account-retry" id="download-codes" type="button">Download codes CSV</button>
+        </section>
+
+        <p class="signup-prompt"><a href="account.html">Back to account</a></p>
+        <a class="account-preview" href="index.html">Sign out and return to sign in</a>
+      </section>
+    </main>
+  </body>
+</html>

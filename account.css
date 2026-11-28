@@ -1,0 +1,91 @@
+.account-main {
+  width: min(660px, calc(100% - 32px));
+  margin: 54px auto;
+}
+
+.account-card {
+  padding: 38px;
+  border: 1px solid #e6ebe6;
+  border-radius: 13px;
+  background: white;
+  box-shadow: 0 12px 40px rgba(27, 43, 38, .05);
+}
+
+.account-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  background: #eaf3ec;
+  color: #277454;
+  font-size: 19px;
+}
+
+.account-card .form-eyebrow { margin-bottom: 8px; }
+.account-card h1 { margin: 0 0 8px; font: 700 25px "Manrope", Arial, sans-serif; letter-spacing: -.7px; }
+.account-status { min-height: 18px; margin: 0; color: #79867e; font-size: 11px; line-height: 1.6; }
+.account-status.error { color: #a05139; }
+.school-admin-card form { margin-top: 20px; }
+.school-admin-card .prototype-warning { display: block; margin: 8px 0 14px; }
+.admin-code-result { margin-top: 20px; padding: 18px; border: 1px solid #dcebdd; border-radius: 9px; background: #f5faf5; }
+.admin-code-result h2 { margin-bottom: 8px; }
+.admin-code-result p { color: #718078; font-size: 10px; line-height: 1.6; }
+.admin-code-result code { display: block; padding: 12px; border: 1px solid #dcebdd; border-radius: 7px; background: white; color: #315d3d; font-size: 11px; overflow-wrap: anywhere; user-select: all; }
+.admin-code-result .account-retry { margin-top: 12px; }
+.school-admin-card #bulk-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid #edf0ed; }
+.school-admin-card #admin-requests-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid #edf0ed; }
+.school-admin-card #admin-requests-section h2 { margin-bottom: 8px; font-size: 16px; }
+.admin-request-card { margin-top: 10px; padding: 12px; border: 1px solid #e6ebe6; border-radius: 8px; background: #f9fbf9; font-size: 10px; }
+.admin-request-card strong { display: block; margin-bottom: 4px; }
+.admin-request-actions { display: flex; gap: 8px; margin-top: 10px; }
+.admin-request-actions button { min-height: 32px; border: 1px solid #dfe7df; border-radius: 7px; background: white; color: #526358; font-size: 9px; font-weight: 700; }
+.school-admin-card #bulk-section h2 { margin: 0 0 8px; font-size: 16px; }
+.school-admin-card .csv-input { padding: 9px 12px; }
+.school-admin-card .csv-input::file-selector-button { margin-right: 10px; border: 0; border-radius: 6px; background: #edf4ef; color: #315d3d; font-weight: 700; }
+.bulk-table-wrap { max-height: 260px; overflow: auto; margin: 12px 0 14px; border: 1px solid #e6ebe6; border-radius: 8px; }
+.bulk-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+.bulk-table th, .bulk-table td { padding: 9px; border-bottom: 1px solid #edf0ed; text-align: left; overflow-wrap: anywhere; }
+.bulk-table th { position: sticky; top: 0; background: #f7faf7; color: #647369; }
+
+.account-details {
+  display: grid;
+  gap: 0;
+  margin: 24px 0 0;
+  border-top: 1px solid #edf0ed;
+}
+
+.account-details > div {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid #edf0ed;
+}
+
+.account-details dt { color: #89938b; font-size: 10px; }
+.account-details dd { margin: 0; color: #38493e; font-size: 11px; font-weight: 600; overflow-wrap: anywhere; }
+.account-next { margin-top: 20px; padding: 15px; border-radius: 8px; background: #f3f8f3; color: #526358; font-size: 10px; line-height: 1.6; }
+.account-next strong { color: #315d3d; font-size: 11px; }
+.account-next p { margin: 5px 0 10px; }
+.account-preview { color: #277454; font-size: 10px; font-weight: 700; text-decoration: none; }
+.account-preview:hover { text-decoration: underline; }
+.sign-out-button, .account-retry {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #dfe7df;
+  border-radius: 7px;
+  background: white;
+  color: #526358;
+  font-size: 10px;
+  font-weight: 700;
+}
+.sign-out-button:disabled { opacity: .55; cursor: not-allowed; }
+.account-retry { margin-top: 18px; }
+
+@media (max-width: 500px) {
+  .account-main { margin: 25px auto; }
+  .account-card { padding: 25px 20px; }
+  .account-details > div { grid-template-columns: 105px minmax(0, 1fr); gap: 9px; }
+}

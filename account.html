@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>Your account | SHS Connect</title>
+    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="account.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2" defer></script>
+    <script src="supabase-client.js" defer></script>
+    <script src="account.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="SHS Connect sign in">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>shs<span class="brand-light">connect</span></span>
+      </a>
+      <button class="sign-out-button" id="sign-out" type="button" disabled>Sign out</button>
+    </header>
+
+    <main class="account-main">
+      <section class="account-card" aria-labelledby="account-heading">
+        <span class="account-icon" aria-hidden="true">✓</span>
+        <p class="eyebrow form-eyebrow">SIGNED-IN ACCOUNT</p>
+        <h1 id="account-heading">Welcome</h1>
+        <p class="account-status" id="account-status" aria-live="polite">Checking your sign-in…</p>
+
+        <dl class="account-details" id="account-details" hidden>
+          <div><dt>Name</dt><dd id="profile-name"></dd></div>
+          <div><dt>School</dt><dd id="profile-school"></dd></div>
+          <div><dt>Account type</dt><dd id="profile-role"></dd></div>
+          <div id="index-number-row" hidden><dt>Index number</dt><dd id="profile-index-number"></dd></div>
+          <div id="class-row" hidden><dt>Class / year</dt><dd id="profile-class"></dd></div>
+        </dl>
+
+        <div class="account-next" id="account-next" hidden>
+          <strong>Your account is connected.</strong>
+          <p>Learning content and school data are not connected yet. The portal preview below contains sample material only.</p>
+          <a class="account-preview" href="portal.html">Open sample portal <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="account-next" id="school-admin-tools" hidden>
+          <strong>School administrator tools</strong>
+          <p>Issue one-time registration codes for approved students at your school.</p>
+          <a class="account-preview" href="school-admin.html">Manage student registrations <span aria-hidden="true">→</span></a>
+        </div>
+        <button class="account-retry" id="retry-sign-in" type="button" hidden>Return to sign in</button>
+      </section>
+    </main>
+  </body>
+</html>

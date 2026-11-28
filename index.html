@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>Sign in | SHS Connect</title>
+    <link rel="stylesheet" href="login.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2" defer></script>
+    <script src="supabase-client.js" defer></script>
+    <script src="login.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="SHS Connect home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>shs<span class="brand-light">connect</span></span>
+      </a>
+      <a class="preview-link" href="portal.html">Explore the sample portal <span aria-hidden="true">→</span></a>
+    </header>
+
+    <main class="login-layout">
+      <section class="welcome-panel" aria-labelledby="welcome-heading">
+        <div class="welcome-content">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> YOUR SCHOOL, YOUR CLASSROOM</span>
+          <h1 id="welcome-heading">Your learning<br>journey starts <span>here.</span></h1>
+          <p class="welcome-copy">Sign in to find your lessons, assignments and school updates in one place.</p>
+
+          <div class="benefit-list">
+            <div class="benefit">
+              <span class="benefit-icon" aria-hidden="true">▤</span>
+              <span><strong>Lessons from your teachers</strong><small>Notes, slides and class resources</small></span>
+            </div>
+            <div class="benefit">
+              <span class="benefit-icon" aria-hidden="true">✓</span>
+              <span><strong>Stay on top of your work</strong><small>Assignments, practice and progress</small></span>
+            </div>
+            <div class="benefit">
+              <span class="benefit-icon" aria-hidden="true">⌂</span>
+              <span><strong>Made for your school</strong><small>Your school community in one space</small></span>
+            </div>
+          </div>
+        </div>
+        <div class="welcome-footer">
+          <span class="footer-mark" aria-hidden="true">S</span>
+          <span>Learning together, one class at a time.</span>
+        </div>
+        <span class="decor decor-one" aria-hidden="true"></span>
+        <span class="decor decor-two" aria-hidden="true"></span>
+      </section>
+
+      <section class="form-panel" aria-labelledby="login-heading">
+        <div class="login-card">
+          <div class="mobile-brand">
+            <span class="brand-mark" aria-hidden="true">S</span>
+            <span>shs<span class="brand-light">connect</span></span>
+          </div>
+          <p class="eyebrow form-eyebrow">WELCOME BACK</p>
+          <h2 id="login-heading">Sign in to your school</h2>
+          <p class="form-intro">Choose your school and enter the account details provided by your school.</p>
+
+          <div class="prototype-warning" role="note">
+            <span aria-hidden="true">ⓘ</span>
+            <span>Students use their SHS Connect index number. Older accounts may still use the student ID they registered with.</span>
+          </div>
+
+          <form id="login-form">
+            <label for="school">School</label>
+            <div class="input-wrap select-wrap">
+              <span class="input-icon" aria-hidden="true">⌂</span>
+              <select id="school" name="school" required>
+                <option value="" selected disabled>Select your school</option>
+              </select>
+              <span class="select-arrow" aria-hidden="true">⌄</span>
+            </div>
+            <p class="form-message" id="school-status" aria-live="polite"></p>
+
+            <section class="school-admin-status" id="school-admin-status" hidden>
+              <strong id="school-admin-status-text"></strong>
+              <button class="text-action" id="open-admin-request" type="button">Request school administrator account</button>
+              <form id="admin-request-form" hidden>
+                <label for="admin-request-name">Full name</label>
+                <input id="admin-request-name" type="text" maxlength="120" required>
+                <label for="admin-request-email">Official email</label>
+                <input id="admin-request-email" type="email" maxlength="120" required>
+                <label for="admin-request-phone">Phone (optional)</label>
+                <input id="admin-request-phone" type="tel" maxlength="32">
+                <label for="admin-request-message">Reason for access</label>
+                <textarea id="admin-request-message" maxlength="500" rows="3"></textarea>
+                <button class="sign-in-button" id="submit-admin-request" type="submit">Submit private request</button>
+              </form>
+              <p class="form-message" id="admin-request-status" aria-live="polite"></p>
+            </section>
+
+            <fieldset class="role-field">
+              <legend>I am signing in as</legend>
+              <div class="role-picker">
+                <button class="role-option selected" type="button" data-role="student" aria-pressed="true">
+                  <span class="role-symbol" aria-hidden="true">♙</span>
+                  Student
+                </button>
+                <button class="role-option" type="button" data-role="teacher" aria-pressed="false">
+                  <span class="role-symbol" aria-hidden="true">♧</span>
+                  Teacher
+                </button>
+                <button class="role-option" type="button" data-role="school_admin" aria-pressed="false">
+                  <span class="role-symbol" aria-hidden="true">◆</span>
+                  School admin
+                </button>
+              </div>
+            </fieldset>
+
+            <label id="identity-label" for="identity">Index number or student ID</label>
+            <div class="input-wrap">
+              <span class="input-icon" aria-hidden="true">◎</span>
+              <input id="identity" name="identity" type="text" autocomplete="username" placeholder="Enter your index number" required>
+            </div>
+
+            <div class="password-label-row">
+              <label for="password">Password</label>
+              <button class="text-action" id="toggle-password" type="button" aria-pressed="false">Show</button>
+            </div>
+            <div class="input-wrap">
+              <span class="input-icon lock-icon" aria-hidden="true">⌑</span>
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            </div>
+
+            <button class="sign-in-button" id="login-submit" type="submit" disabled>Sign in <span aria-hidden="true">→</span></button>
+            <p class="form-message" id="form-message" aria-live="polite"></p>
+          </form>
+
+          <div class="help-note">
+            <span class="help-icon" aria-hidden="true">?</span>
+            <p><strong>Need an account or password help?</strong><br>Contact your school administrator.</p>
+          </div>
+          <p class="signup-prompt">New student? <a href="indexing.html">Get an index number</a></p>
+          <p class="signup-prompt">Teacher? <a href="signup.html">Create an account</a></p>
+          <p class="signup-prompt"><a href="reset-password.html">Forgot password?</a></p>
+        </div>
+        <p class="copyright">© 2026 SHS Connect · A learning space for Ghanaian SHS communities</p>
+      </section>
+    </main>
+  </body>
+</html>

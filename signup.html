@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>Create an account | SHS Connect</title>
+    <link rel="stylesheet" href="login.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2" defer></script>
+    <script src="supabase-client.js" defer></script>
+    <script src="signup.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="SHS Connect home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>shs<span class="brand-light">connect</span></span>
+      </a>
+      <a class="preview-link" href="index.html">Already have an account? <span>Sign in</span></a>
+    </header>
+
+    <main class="login-layout signup-layout">
+      <section class="welcome-panel" aria-labelledby="welcome-heading">
+        <div class="welcome-content">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> A SPACE FOR YOUR SCHOOL</span>
+          <h1>Join your school<br>and learn <span>together.</span></h1>
+          <p class="welcome-copy">Create your school learning account to access class resources, assignments and updates.</p>
+
+          <div class="benefit-list">
+            <div class="benefit">
+              <span class="benefit-icon" aria-hidden="true">⌂</span>
+              <span><strong>Choose your school</strong><small>Join the right school community</small></span>
+            </div>
+            <div class="benefit">
+              <span class="benefit-icon" aria-hidden="true">♙</span>
+              <span><strong>Student or teacher access</strong><small>Tools that fit your role</small></span>
+            </div>
+            <div class="benefit">
+              <span class="benefit-icon" aria-hidden="true">✓</span>
+              <span><strong>School-approved registration</strong><small>Registration codes help protect classes</small></span>
+            </div>
+          </div>
+        </div>
+        <div class="welcome-footer">
+          <span class="footer-mark" aria-hidden="true">S</span>
+          <span>Learning together, one class at a time.</span>
+        </div>
+        <span class="decor decor-one" aria-hidden="true"></span>
+        <span class="decor decor-two" aria-hidden="true"></span>
+      </section>
+
+      <section class="form-panel signup-form-panel" aria-labelledby="signup-heading">
+        <div class="login-card signup-card">
+          <div class="mobile-brand">
+            <span class="brand-mark" aria-hidden="true">S</span>
+            <span>shs<span class="brand-light">connect</span></span>
+          </div>
+          <p class="eyebrow form-eyebrow">GET STARTED</p>
+          <h2 id="signup-heading">Create your account</h2>
+          <p class="form-intro">Teacher accounts require a school-issued invitation code. Students register on the indexing page.</p>
+
+          <div class="prototype-warning" role="note">
+            <span aria-hidden="true">ⓘ</span>
+            <span>Invitation codes are issued by your school and can only be used once.</span>
+          </div>
+
+          <form id="signup-form" autocomplete="off">
+            <label for="school">School</label>
+            <div class="input-wrap select-wrap">
+              <span class="input-icon" aria-hidden="true">⌂</span>
+              <select id="school" name="school" required>
+                <option value="" selected disabled>Select your school</option>
+              </select>
+              <span class="select-arrow" aria-hidden="true">⌄</span>
+            </div>
+            <p class="form-message" id="school-status" aria-live="polite"></p>
+
+            <fieldset class="role-field">
+              <legend>I am joining as</legend>
+              <div class="role-picker">
+                <button class="role-option selected" type="button" data-role="student" aria-pressed="true">
+                  <span class="role-symbol" aria-hidden="true">♙</span>
+                  Student
+                </button>
+                <button class="role-option" type="button" data-role="teacher" aria-pressed="false">
+                  <span class="role-symbol" aria-hidden="true">♧</span>
+                  Teacher
+                </button>
+                <button class="role-option" type="button" data-role="school_admin" aria-pressed="false">
+                  <span class="role-symbol" aria-hidden="true">◆</span>
+                  School admin
+                </button>
+              </div>
+            </fieldset>
+
+            <label for="full-name">Full name</label>
+            <div class="input-wrap">
+              <span class="input-icon" aria-hidden="true">◎</span>
+              <input id="full-name" name="full-name" type="text" placeholder="Enter your name" required>
+            </div>
+
+            <div id="student-fields">
+              <label for="student-id">Student ID</label>
+              <div class="input-wrap">
+                <span class="input-icon" aria-hidden="true">#</span>
+                <input id="student-id" name="student-id" type="text" placeholder="Enter your school ID" required>
+              </div>
+              <label for="class-year">Class / year</label>
+              <div class="input-wrap select-wrap">
+                <span class="input-icon" aria-hidden="true">▦</span>
+                <select id="class-year" name="class-year" required>
+                  <option value="" selected disabled>Select your year</option>
+                  <option value="shs1">SHS 1</option>
+                  <option value="shs2">SHS 2</option>
+                  <option value="shs3">SHS 3</option>
+                </select>
+                <span class="select-arrow" aria-hidden="true">⌄</span>
+              </div>
+            </div>
+
+            <div id="teacher-fields" hidden>
+              <label for="teacher-email">School email</label>
+              <div class="input-wrap">
+                <span class="input-icon" aria-hidden="true">@</span>
+                <input id="teacher-email" name="teacher-email" type="email" placeholder="name@school.edu.gh" disabled>
+              </div>
+            </div>
+
+            <label id="registration-code-label" for="registration-code">Student registration code</label>
+            <div class="input-wrap">
+              <span class="input-icon" aria-hidden="true">⌑</span>
+              <input id="registration-code" name="registration-code" type="text" placeholder="Get this code from your school" required>
+            </div>
+
+            <div class="password-label-row">
+              <label for="password">Create password</label>
+              <button class="text-action" type="button" data-toggle-password="password" aria-pressed="false">Show</button>
+            </div>
+            <div class="input-wrap">
+              <span class="input-icon lock-icon" aria-hidden="true">⌑</span>
+              <input id="password" name="password" type="password" minlength="12" placeholder="At least 12 characters" required>
+            </div>
+
+            <div class="password-label-row">
+              <label for="confirm-password">Confirm password</label>
+              <button class="text-action" type="button" data-toggle-password="confirm-password" aria-pressed="false">Show</button>
+            </div>
+            <div class="input-wrap">
+              <span class="input-icon lock-icon" aria-hidden="true">⌑</span>
+              <input id="confirm-password" name="confirm-password" type="password" minlength="12" placeholder="Enter your password again" required>
+            </div>
+
+            <button class="sign-in-button" id="signup-submit" type="submit" disabled>Create account <span aria-hidden="true">→</span></button>
+            <p class="form-message" id="form-message" aria-live="polite"></p>
+          </form>
+
+          <p class="signup-prompt">Student? <a href="indexing.html">Register for an index number</a></p>
+          <p class="signup-prompt signup-return">Already have an account? <a href="index.html">Sign in</a></p>
+        </div>
+        <p class="copyright">© 2026 SHS Connect · A learning space for Ghanaian SHS communities</p>
+      </section>
+    </main>
+  </body>
+</html>

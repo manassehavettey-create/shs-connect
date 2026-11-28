@@ -1,0 +1,8 @@
+[functions.register-account]
+verify_jwt = false
+
+[functions.school-admin]
+verify_jwt = true
+
+[functions.school-info]
+verify_jwt = false
