@@ -150,6 +150,7 @@ begin
       'quiz_answer_keys',
       'quiz_attempts',
       'grade_entries',
+      'attendance_requests',
       'class_questions',
       'class_answers'
     ];
@@ -819,6 +820,25 @@ create table if not exists public.grade_entries (
   check (assignment_id is null or quiz_attempt_id is null)
 );
 
+create table if not exists public.attendance_requests (
+  id uuid primary key default gen_random_uuid(),
+  class_id uuid not null,
+  school_slug text not null,
+  student_user_id uuid not null,
+  attendance_date date not null,
+  status text not null default 'pending'
+    check (status in ('pending', 'approved', 'rejected')),
+  note text,
+  submitted_at timestamptz not null default now(),
+  reviewed_by uuid references public.profiles (user_id),
+  reviewed_at timestamptz,
+  foreign key (class_id, school_slug)
+    references public.classes (id, school_slug) on delete cascade,
+  foreign key (student_user_id, school_slug)
+    references public.profiles (user_id, school_slug) on delete cascade,
+  unique (class_id, student_user_id, attendance_date)
+);
+
 create table if not exists public.class_questions (
   id uuid primary key default gen_random_uuid(),
   class_id uuid not null,
@@ -1007,6 +1027,34 @@ create trigger validate_grade_student_before_write
   before insert or update on public.grade_entries
   for each row execute function public.validate_grade_student();
 
+create or replace function public.validate_attendance_request()
+returns trigger
+language plpgsql
+security invoker
+set search_path = pg_catalog, public
+as $$
+begin
+  if not exists (
+    select 1
+    from public.class_members m
+    where m.class_id = new.class_id
+      and m.school_slug = new.school_slug
+      and m.student_user_id = new.student_user_id
+  ) then
+    raise exception 'Student is not enrolled in this class';
+  end if;
+  if new.attendance_date > (now() at time zone 'Africa/Accra')::date then
+    raise exception 'Attendance cannot be submitted for a future date';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists validate_attendance_request_before_write on public.attendance_requests;
+create trigger validate_attendance_request_before_write
+  before insert or update on public.attendance_requests
+  for each row execute function public.validate_attendance_request();
+
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
@@ -1069,6 +1117,7 @@ alter table public.quiz_choices enable row level security;
 alter table public.quiz_answer_keys enable row level security;
 alter table public.quiz_attempts enable row level security;
 alter table public.grade_entries enable row level security;
+alter table public.attendance_requests enable row level security;
 alter table public.class_questions enable row level security;
 alter table public.class_answers enable row level security;
 
@@ -1076,17 +1125,17 @@ revoke all on public.classes, public.class_members, public.learning_materials,
   public.announcements, public.assignments, public.assignment_submissions,
   public.quizzes, public.quiz_questions, public.quiz_choices,
   public.quiz_answer_keys, public.quiz_attempts, public.grade_entries,
-  public.class_questions, public.class_answers from anon, authenticated;
+  public.attendance_requests, public.class_questions, public.class_answers from anon, authenticated;
 grant select, insert, update, delete on public.classes, public.class_members,
   public.learning_materials, public.announcements, public.assignments,
   public.assignment_submissions, public.quizzes, public.quiz_questions,
   public.quiz_choices, public.quiz_answer_keys, public.quiz_attempts,
-  public.grade_entries, public.class_questions, public.class_answers to authenticated;
+  public.grade_entries,   public.attendance_requests, public.class_questions, public.class_answers to authenticated;
 grant all on public.classes, public.class_members, public.learning_materials,
   public.announcements, public.assignments, public.assignment_submissions,
   public.quizzes, public.quiz_questions, public.quiz_choices,
   public.quiz_answer_keys, public.quiz_attempts, public.grade_entries,
-  public.class_questions, public.class_answers to service_role;
+  public.attendance_requests, public.class_questions, public.class_answers to service_role;
 
 drop policy if exists "Class members can read their classes" on public.classes;
 create policy "Class members can read their classes"
@@ -1370,6 +1419,45 @@ drop policy if exists "Class teachers can delete grades" on public.grade_entries
 create policy "Class teachers can delete grades"
   on public.grade_entries for delete to authenticated
   using (public.is_class_teacher(class_id));
+
+drop policy if exists "Students can read their attendance" on public.attendance_requests;
+create policy "Students can read their attendance"
+  on public.attendance_requests for select to authenticated
+  using (
+    student_user_id = (select auth.uid())
+    or public.is_class_teacher(class_id)
+  );
+
+drop policy if exists "Students can submit attendance" on public.attendance_requests;
+create policy "Students can submit attendance"
+  on public.attendance_requests for insert to authenticated
+  with check (
+    student_user_id = (select auth.uid())
+    and status = 'pending'
+    and public.is_class_student(class_id)
+  );
+
+drop policy if exists "Students can cancel pending attendance" on public.attendance_requests;
+create policy "Students can cancel pending attendance"
+  on public.attendance_requests for update to authenticated
+  using (
+    student_user_id = (select auth.uid())
+    and status = 'pending'
+  )
+  with check (
+    student_user_id = (select auth.uid())
+    and status = 'pending'
+  );
+
+drop policy if exists "Class teachers can review attendance" on public.attendance_requests;
+create policy "Class teachers can review attendance"
+  on public.attendance_requests for update to authenticated
+  using (public.is_class_teacher(class_id))
+  with check (
+    public.is_class_teacher(class_id)
+    and status in ('approved', 'rejected')
+    and reviewed_by = (select auth.uid())
+  );
 
 drop policy if exists "Class members can read questions" on public.class_questions;
 create policy "Class members can read questions"

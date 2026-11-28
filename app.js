@@ -132,6 +132,64 @@ async function loadView(client) {
       ${(data || []).length
         ? data.map((item) => `<div class="grade-row"><span>${escapeHtml(item.title)}</span><strong>${escapeHtml(item.score)}${item.max_score ? ` / ${escapeHtml(item.max_score)}` : ""}${item.grade ? ` (${escapeHtml(item.grade)})` : ""}</strong></div>`).join("")
         : '<div class="empty-state"><strong>No grades have been recorded yet.</strong></div>'}`;
+  } else if (activeView === "attendance") {
+    if (activeProfile.role === "teacher" || activeProfile.role === "school_admin") {
+      const { data, error } = await client
+        .from("attendance_requests")
+        .select("id, attendance_date, status, note, submitted_at, student_user_id")
+        .eq("class_id", activeClassId)
+        .eq("status", "pending")
+        .order("submitted_at", { ascending: false });
+      if (error) throw error;
+      viewContent.innerHTML = `
+        <div class="section-heading"><h3>Pending attendance</h3></div>
+        ${(data || []).length
+          ? `<div class="task-list">${data.map((item) => `
+            <div class="task-card attendance-card" data-attendance-id="${escapeHtml(item.id)}">
+              <strong>${escapeHtml(new Date(`${item.attendance_date}T12:00:00`).toLocaleDateString())}</strong>
+              <small>Student presence submitted ${escapeHtml(new Date(item.submitted_at).toLocaleString())}</small>
+              ${item.note ? `<small>${escapeHtml(item.note)}</small>` : ""}
+              <div class="attendance-actions">
+                <button type="button" data-attendance-action="approved" data-attendance-id="${escapeHtml(item.id)}">Approve</button>
+                <button type="button" data-attendance-action="rejected" data-attendance-id="${escapeHtml(item.id)}">Reject</button>
+              </div>
+            </div>`).join("")}</div>`
+          : '<div class="empty-state"><strong>No attendance requests are pending.</strong></div>'}`;
+    } else {
+      const today = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Accra",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(new Date()).replace(/\//g, "-");
+      const { data, error } = await client
+        .from("attendance_requests")
+        .select("attendance_date, status, submitted_at, reviewed_at")
+        .eq("class_id", activeClassId)
+        .eq("student_user_id", activeProfile.user_id)
+        .order("attendance_date", { ascending: false });
+      if (error) throw error;
+      const approved = (data || []).filter((item) => item.status === "approved").length;
+      const total = (data || []).length;
+      viewContent.innerHTML = `
+        <div class="section-heading"><h3>Attendance</h3></div>
+        <form id="attendance-form" class="attendance-submit">
+          <label for="attendance-date">Date</label>
+          <input id="attendance-date" type="date" value="${today}" max="${today}" required>
+          <label for="attendance-note">Note (optional)</label>
+          <input id="attendance-note" type="text" maxlength="500" placeholder="Example: Present for first lesson">
+          <button class="primary-button" type="submit">Submit presence</button>
+          <p id="attendance-message" class="picker-hint" aria-live="polite"></p>
+        </form>
+        <div class="grade-row"><span>Approved attendance</span><strong>${approved}${total ? ` / ${total}` : ""}</strong></div>
+        ${(data || []).length
+          ? `<div class="task-list">${data.map((item) => `
+            <div class="task-card">
+              <strong>${escapeHtml(new Date(`${item.attendance_date}T12:00:00`).toLocaleDateString())}</strong>
+              <small>Status: ${escapeHtml(item.status)}</small>
+            </div>`).join("")}</div>`
+          : '<div class="empty-state"><strong>No attendance requests submitted yet.</strong></div>'}`;
+    }
   } else if (activeView === "quizzes") {
     const { data, error } = await client
       .from("quizzes")
@@ -213,6 +271,61 @@ navItems.forEach((button) => {
       showStatus("This section could not be loaded.");
     }
   });
+});
+
+viewContent.addEventListener("submit", async (event) => {
+  const form = event.target.closest("#attendance-form");
+  if (!form) return;
+  event.preventDefault();
+  const message = document.querySelector("#attendance-message");
+  message.textContent = "";
+  const attendanceDate = document.querySelector("#attendance-date").value;
+  const note = document.querySelector("#attendance-note").value.trim();
+  const client = window.shsSupabase;
+  if (!client || !activeClassId) return;
+  const { error } = await client
+    .from("attendance_requests")
+    .insert({
+      class_id: activeClassId,
+      school_slug: activeProfile.school_slug,
+      student_user_id: activeProfile.user_id,
+      attendance_date: attendanceDate,
+      status: "pending",
+      note: note || null
+    });
+  if (error) {
+    console.error("Could not submit attendance:", error);
+    message.textContent = error.code === "23505"
+      ? "You already submitted attendance for this date."
+      : "Attendance could not be submitted.";
+    return;
+  }
+  message.textContent = "Attendance submitted. Your teacher must approve it.";
+  await loadView(client);
+});
+
+viewContent.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-attendance-action]");
+  if (!button) return;
+  const client = window.shsSupabase;
+  if (!client) return;
+  button.disabled = true;
+  const { error } = await client
+    .from("attendance_requests")
+    .update({
+      status: button.dataset.attendanceAction,
+      reviewed_by: activeProfile.user_id,
+      reviewed_at: new Date().toISOString()
+    })
+    .eq("id", button.dataset.attendanceId)
+    .eq("class_id", activeClassId)
+    .eq("status", "pending");
+  if (error) {
+    console.error("Could not review attendance:", error);
+    showStatus("The attendance request could not be reviewed.");
+    return;
+  }
+  await loadView(client);
 });
 
 initialize();

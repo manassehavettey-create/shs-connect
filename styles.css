@@ -378,3 +378,17 @@ h1 span { color: var(--green); }
   .dashboard-header { flex-direction: column; }
   .primary-button { min-height: 33px; }
 }
+
+.attendance-submit {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 14px;
+  border: 1px solid #e1e7e1;
+  border-radius: 9px;
+  background: #f8faf8;
+}
+.attendance-submit label { color: #46564c; font-size: 11px; font-weight: 700; }
+.attendance-submit input { min-height: 38px; padding: 8px 10px; border: 1px solid #dfe7df; border-radius: 7px; }
+.attendance-actions { display: flex; gap: 8px; margin-top: 10px; }
+.attendance-actions button { min-height: 32px; border: 1px solid #dfe7df; border-radius: 7px; background: #fff; color: #526358; font-size: 10px; font-weight: 700; }
