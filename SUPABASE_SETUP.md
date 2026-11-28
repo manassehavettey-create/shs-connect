@@ -55,7 +55,7 @@ on conflict do nothing
 returning user_id, school_slug;
 ```
 
-Replace the school slug and email with the verified teacher's details. The teacher will see **Manage student registrations** on their account page after signing in. The platform owner can revoke access by deleting that teacher's matching row from `public.school_admins`.
+Replace the school slug and email with the verified teacher's details. The administrator will see **Manage student registrations** and **Manage official index numbers** on their account page after signing in. The platform owner can revoke access by deleting that administrator's matching row from `public.school_admins`.
 
 ## 4. Issue a one-time registration code
 

@@ -69,6 +69,7 @@
 .account-next { margin-top: 20px; padding: 15px; border-radius: 8px; background: #f3f8f3; color: #526358; font-size: 10px; line-height: 1.6; }
 .account-next strong { color: #315d3d; font-size: 11px; }
 .account-next p { margin: 5px 0 10px; }
+.school-admin-links { display: grid; gap: 8px; }
 .account-preview { color: #277454; font-size: 10px; font-weight: 700; text-decoration: none; }
 .account-preview:hover { text-decoration: underline; }
 .sign-out-button, .account-retry {

@@ -244,6 +244,9 @@ async function loadAdminSchools() {
   bulkSection.hidden = false;
   adminRequestsSection.hidden = false;
   indexPoolSection.hidden = false;
+  if (window.location.hash === "#index-pool-section") {
+    indexPoolSection.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   await loadAdminRequests();
   await loadIndexNumbers();
   issueButton.disabled = false;
