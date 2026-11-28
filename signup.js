@@ -32,6 +32,14 @@ function setRole(role) {
     input.disabled = !isStaff;
     input.required = isStaff;
   });
+  const staffEmailLabel = document.querySelector("#teacher-fields label");
+  if (staffEmailLabel) {
+    staffEmailLabel.textContent = isSchoolAdmin ? "Administrator email" : "School email";
+  }
+  const staffEmailInput = document.querySelector("#teacher-email");
+  if (staffEmailInput) {
+    staffEmailInput.placeholder = isSchoolAdmin ? "admin@school.edu.gh" : "name@school.edu.gh";
+  }
   registrationCodeLabel.textContent = isStaff ? "School invitation code" : "Student registration code";
   formMessage.textContent = "";
 }
