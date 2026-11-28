@@ -71,7 +71,7 @@ AA-002,Another Student,shs2,FORM-XYZ789
 
 The page previews all rows before confirmation, rejects duplicate or invalid entries, verifies the list in the `student_rosters` table, and activates the printed code for each uploaded student in batches of up to 500. Use `shs1`, `shs2`, or `shs3`; the uploader also accepts `1`, `2`, `3`, `form1`, `form2`, `form3`, and `SHS 1`-style values for preview.
 
-The same dashboard has an **Official index-number pool**. Upload a CSV with these headers, then approve each pending number before students can receive it:
+School administrators can open **Manage official index numbers** from their account page. Upload a CSV with these headers, then approve each pending number before students can receive it:
 
 ```csv
 index_number,academic_year,class_year

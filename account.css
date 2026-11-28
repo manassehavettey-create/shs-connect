@@ -37,6 +37,10 @@
 .school-admin-card #bulk-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid #edf0ed; }
 .school-admin-card #admin-requests-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid #edf0ed; }
 .school-admin-card #admin-requests-section h2 { margin-bottom: 8px; font-size: 16px; }
+.index-admin-card .account-status { margin-bottom: 10px; }
+.index-admin-label { display: block; margin: 14px 0 7px; color: #46564c; font-size: 9px; font-weight: 700; }
+.index-pool-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid #edf0ed; }
+.index-pool-section h2 { margin: 0 0 8px; font-size: 16px; }
 .admin-request-card { margin-top: 10px; padding: 12px; border: 1px solid #e6ebe6; border-radius: 8px; background: #f9fbf9; font-size: 10px; }
 .admin-request-card strong { display: block; margin-bottom: 4px; }
 .admin-request-actions { display: flex; gap: 8px; margin-top: 10px; }

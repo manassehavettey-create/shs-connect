@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>Official index numbers | SHS Connect</title>
+    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="account.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2" defer></script>
+    <script src="supabase-client.js" defer></script>
+    <script src="csv-utils.js" defer></script>
+    <script src="index-admin.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="account.html" aria-label="SHS Connect account">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>shs<span class="brand-light">connect</span></span>
+      </a>
+      <button class="sign-out-button" id="sign-out" type="button" disabled>Sign out</button>
+    </header>
+
+    <main class="account-main">
+      <section class="account-card index-admin-card" aria-labelledby="index-admin-heading">
+        <p class="eyebrow form-eyebrow">SCHOOL ADMINISTRATION</p>
+        <h1 id="index-admin-heading">Official index numbers</h1>
+        <p class="account-status">Upload your school's official index numbers. After approval, each number can be assigned once to a student from the matching school and SHS year.</p>
+        <p class="account-status" id="index-admin-status" aria-live="polite">Checking your administrator access…</p>
+
+        <div id="index-admin-content" hidden>
+          <label class="index-admin-label" for="index-admin-school">School</label>
+          <div class="input-wrap select-wrap">
+            <select id="index-admin-school" name="school" required>
+              <option value="" selected disabled>Select an authorized school</option>
+            </select>
+            <span class="select-arrow" aria-hidden="true">⌄</span>
+          </div>
+
+          <section class="index-pool-section" aria-labelledby="index-pool-heading">
+            <h2 id="index-pool-heading">Upload index numbers</h2>
+            <p class="account-status">CSV columns: <strong>index_number,academic_year,class_year</strong>. Uploaded rows stay pending until approved.</p>
+            <label class="index-admin-label" for="index-csv">Index-number CSV</label>
+            <div class="input-wrap">
+              <input id="index-csv" name="index-csv" type="file" accept=".csv,text/csv" class="csv-input">
+            </div>
+            <p class="form-message" id="index-pool-message" aria-live="polite"></p>
+            <div id="index-preview" hidden>
+              <p id="index-preview-summary"></p>
+              <div class="bulk-table-wrap">
+                <table class="bulk-table">
+                  <thead><tr><th>Index number</th><th>Academic year</th><th>SHS year</th></tr></thead>
+                  <tbody id="index-preview-body"></tbody>
+                </table>
+              </div>
+              <button class="sign-in-button" id="upload-index-pool" type="button">Upload for approval <span aria-hidden="true">→</span></button>
+            </div>
+          </section>
+
+          <section class="index-pool-section" aria-labelledby="index-pool-list-heading">
+            <h2 id="index-pool-list-heading">Review index numbers</h2>
+            <p class="account-status">Approve pending numbers before students can receive them. Assigned numbers remain reserved for the student.</p>
+            <div class="bulk-table-wrap">
+              <table class="bulk-table">
+                <thead><tr><th>Index number</th><th>Academic year</th><th>SHS year</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="index-pool-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <p class="signup-prompt"><a href="account.html">Back to account</a></p>
+      </section>
+    </main>
+  </body>
+</html>
